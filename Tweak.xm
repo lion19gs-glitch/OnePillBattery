@@ -19,9 +19,11 @@ static const int     kLowLevel   = 20;     // bu değerin altı kırmızı
 @interface OPBPillView : UIView
 @property (nonatomic, strong) CALayer      *fillLayer;
 @property (nonatomic, strong) CAShapeLayer *boltLayer;
+@property (nonatomic, strong) CAShapeLayer *leafLayer;
 @property (nonatomic, strong) UILabel      *label;
 @property (nonatomic, assign) CGFloat       level;
 @property (nonatomic, assign) BOOL          charging;
+@property (nonatomic, assign) BOOL          saver;
 - (void)updateWithPercent:(int)percent
                  charging:(BOOL)charging
                     saver:(BOOL)saver
@@ -51,7 +53,22 @@ static const int     kLowLevel   = 20;     // bu değerin altı kırmızı
         _boltLayer.hidden = YES;
         [self.layer addSublayer:_boltLayer];
 
-        _label = [[UILabel alloc] init];
+        // Yaprak (düşük güç modu) - 7x8 kutuda
+        _leafLayer = [CAShapeLayer layer];
+        UIBezierPath *lp = [UIBezierPath bezierPath];
+        [lp moveToPoint:CGPointMake(0.5, 7.5)];
+        [lp addCurveToPoint:CGPointMake(6.5, 0.5)
+              controlPoint1:CGPointMake(0.0, 2.0)
+              controlPoint2:CGPointMake(3.0, 0.5)];
+        [lp addCurveToPoint:CGPointMake(0.5, 7.5)
+              controlPoint1:CGPointMake(7.0, 3.5)
+              controlPoint2:CGPointMake(5.0, 7.5)];
+        [lp closePath];
+        _leafLayer.path = lp.CGPath;
+        _leafLayer.hidden = YES;
+        [self.layer addSublayer:_leafLayer];
+
+        _label =[[UILabel alloc] init];
         _label.font = [UIFont systemFontOfSize:kFontSize weight:UIFontWeightBold];
         _label.textAlignment = NSTextAlignmentCenter;
         [self addSubview:_label];
@@ -68,6 +85,7 @@ static const int     kLowLevel   = 20;     // bu değerin altı kırmızı
 
     self.level    = MAX(0, MIN(100, percent)) / 100.0;
     self.charging = charging;
+    self.saver    = (saver && !charging);
 
     UIColor *fill;
     UIColor *textColor;
@@ -97,6 +115,8 @@ static const int     kLowLevel   = 20;     // bu değerin altı kırmızı
     self.fillLayer.backgroundColor = fill.CGColor;
     self.boltLayer.fillColor = [UIColor whiteColor].CGColor;
     self.boltLayer.hidden = !charging;
+    self.leafLayer.fillColor = [UIColor blackColor].CGColor;
+    self.leafLayer.hidden = !self.saver;
     self.label.textColor = textColor;
     self.label.text = [NSString stringWithFormat:@"%d", percent];
     [CATransaction commit];
@@ -117,13 +137,15 @@ static const int     kLowLevel   = 20;     // bu değerin altı kırmızı
     self.fillLayer.frame = CGRectMake(0, 0, w * self.level, h);
 
     [self.label sizeToFit];
-    CGFloat boltW = self.charging ? 5.5 : 0;
-    CGFloat gap   = self.charging ? 1.5 : 0;
-    CGFloat total = boltW + gap + self.label.bounds.size.width;
+    BOOL hasIcon  = (self.charging || self.saver);
+    CGFloat iconW = self.charging ? 5.5 : (self.saver ? 7.0 : 0);
+    CGFloat gap   = hasIcon ? 1.5 : 0;
+    CGFloat total = iconW + gap + self.label.bounds.size.width;
     CGFloat x = (w - total) / 2.0;
 
     self.boltLayer.frame = CGRectMake(x, (h - 9.0) / 2.0, 5.5, 9.0);
-    self.label.frame = CGRectMake(x + boltW + gap,
+    self.leafLayer.frame = CGRectMake(x, (h - 8.0) / 2.0, 7.0, 8.0);
+    self.label.frame = CGRectMake(x + iconW + gap,
                                   (h - self.label.bounds.size.height) / 2.0,
                                   self.label.bounds.size.width,
                                   self.label.bounds.size.height);
