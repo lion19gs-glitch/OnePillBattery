@@ -1,0 +1,32 @@
+Package: com.yourname.onepillbattery
+Version: 1.0.0
+Architecture: iphoneos-arm
+Maintainer: yourname
+Installed-Size: 168
+Depends: mobilesubstrate, firmware (>= 12.0), firmware (<< 13.0)
+Filename: ./debs/com.yourname.onepillbattery_1.0.0_iphoneos-arm.deb
+Size: 9992
+MD5sum: eb4a07515736bb594a774d78f5474ee3
+SHA1: 16e4121f3548dfbae5e39a456f637e068b64eb0e
+SHA256: 60e9df1a2f4dd292a2ac0fa8d740910f8dc3bfa7ecf5ec30722af80b257eb2f8
+Section: Tweaks
+Description: One UI 7 style pill battery icon with percentage inside
+Author: yourname
+Name: OnePillBattery
+
+Package: com.yourname.onepillbattery
+Version: 2.0.0
+Architecture: iphoneos-arm
+Maintainer: yourname
+Installed-Size: 168
+Depends: mobilesubstrate, firmware (>= 12.0), firmware (<< 13.0)
+Filename: ./debs/com.yourname.onepillbattery_2.0.0_iphoneos-arm.deb
+Size: 10602
+MD5sum: 8405ba76d193cecd2fb58d31deea370e
+SHA1: 8ea54f2f3164449ac22b204295902bb17c4cbcb2
+SHA256: e2a353c67bcf24ae44b47acc05085d5692608b436df00e69d58718b7a623c798
+Section: Tweaks
+Description: One UI 7 style pill battery icon with percentage, bolt and low power leaf
+Author: yourname
+Name: OnePillBattery 2
+
