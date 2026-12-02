@@ -1,0 +1,8 @@
+Origin: Lion19gs Repo
+Label: Lion19gs Repo
+Suite: stable
+Version: 1.0
+Codename: ios
+Architectures: iphoneos-arm
+Components: main
+Description: OnePillBattery ve diger tweakler
