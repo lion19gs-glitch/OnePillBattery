@@ -1,0 +1,36 @@
+name: Build Sileo Repo
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Packages and Release
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev bzip2
+          dpkg-scanpackages -m ./debs > Packages
+          bzip2 -c9 Packages > Packages.bz2
+          cat <<EOF > Release
+          Origin: Lion19gs Repo
+          Label: Lion19gs Repo
+          Suite: stable
+          Version: 1.0
+          Codename: ios
+          Architectures: iphoneos-arm iphoneos-arm64
+          Components: main
+          Description: OnePillBattery ve diger tweakler
+          EOF
+      - name: Commit files
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add Packages Packages.bz2 Release
+          git commit -m "Update repo files" || exit 0
+          git push
